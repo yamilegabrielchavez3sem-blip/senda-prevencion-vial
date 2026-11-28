@@ -155,7 +155,7 @@ with tab2:
 
         mapa = folium.Map(
             location=[df_plot['latitud'].mean(), df_plot['longitud'].mean()],
-            zoom_start=11, tiles="CartoDB positron",
+            zoom_start=11, tiles="OpenStreetMap",
         )
         for r in df_plot.itertuples():
             folium.CircleMarker(
