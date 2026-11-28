@@ -4,6 +4,8 @@ import numpy as np
 import plotly.express as px
 import plotly.graph_objects as go
 from sklearn.neighbors import BallTree
+import folium
+from streamlit_folium import st_folium
 
 st.set_page_config(page_title="SENDA - Prevención Vial Corredor Norte",
                    layout="wide", page_icon="🛣️")
@@ -136,20 +138,34 @@ with tab2:
     k3.metric("Con Falla Previa (OR = 3.92x)", f"{(df_mapa['bache_previo'] == 1).sum():,}")
     k4.metric("Riesgo Relativo Máximo", f"{df_mapa['riesgo_relativo'].max():.1f}x")
 
-    fig_mapa = px.scatter(
-        df_mapa, x="longitud", y="latitud", color="NIVEL_RIESGO",
-        size="K_suelo", size_max=10,
-        color_discrete_map={'1_Bajo': '#2ecc71', '2_Moderado': '#f1c40f',
-                            '3_Alto': '#e67e22', '4_Critico': '#e74c3c'},
-        category_orders={"NIVEL_RIESGO": ['4_Critico', '3_Alto', '2_Moderado', '1_Bajo']},
-        hover_name="nombre_vialidad",
-        hover_data={"id_tramo": True, "MUN_KEY": True, "zona_geotecnica": True,
-                    "bache_previo": True, "riesgo_relativo": ":.2f",
-                    "latitud": False, "longitud": False},
-        height=550,
-    )
-    fig_mapa.update_layout(margin={"r": 0, "t": 0, "l": 0, "b": 0})
-    st.plotly_chart(fig_mapa, use_container_width=True)
+colores = {'1_Bajo': '#2ecc71', '2_Moderado': '#f1c40f',
+               '3_Alto': '#e67e22', '4_Critico': '#e74c3c'}
+    st.markdown("🟢 Bajo  🟡 Moderado  🟠 Alto  🔴 Crítico")
+
+    if df_mapa.empty:
+        st.warning("No hay tramos con esos filtros.")
+    else:
+        MAX_PUNTOS = 2000
+        if len(df_mapa) > MAX_PUNTOS:
+            df_plot = df_mapa.nlargest(MAX_PUNTOS, 'riesgo_relativo')
+            st.caption(f"Se muestran los {MAX_PUNTOS:,} tramos de mayor riesgo "
+                       f"(de {len(df_mapa):,}) para que el mapa cargue rápido.")
+        else:
+            df_plot = df_mapa
+
+        mapa = folium.Map(
+            location=[df_plot['latitud'].mean(), df_plot['longitud'].mean()],
+            zoom_start=11, tiles="CartoDB positron",
+        )
+        for r in df_plot.itertuples():
+            folium.CircleMarker(
+                location=[r.latitud, r.longitud], radius=4,
+                color=colores.get(r.NIVEL_RIESGO, '#999999'),
+                fill=True, fill_opacity=0.8, weight=1,
+                tooltip=(f"{r.nombre_vialidad} | {r.id_tramo} | {r.MUN_KEY} | "
+                         f"riesgo {r.riesgo_relativo:.2f}"),
+            ).add_to(mapa)
+        st_folium(mapa, height=550, use_container_width=True, returned_objects=[])
 
 # ---------------------------------------------------------------- TAB 3
 with tab3:
