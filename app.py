@@ -138,7 +138,7 @@ with tab2:
     k3.metric("Con Falla Previa (OR = 3.92x)", f"{(df_mapa['bache_previo'] == 1).sum():,}")
     k4.metric("Riesgo Relativo Máximo", f"{df_mapa['riesgo_relativo'].max():.1f}x")
 
-colores = {'1_Bajo': '#2ecc71', '2_Moderado': '#f1c40f',
+    colores = {'1_Bajo': '#2ecc71', '2_Moderado': '#f1c40f',
                '3_Alto': '#e67e22', '4_Critico': '#e74c3c'}
     st.markdown("🟢 Bajo  🟡 Moderado  🟠 Alto  🔴 Crítico")
 
