@@ -131,7 +131,7 @@ with tab2:
     k3.metric("Riesgo Alto", f"{(df_mapa['SEMAFORO_ALERTA'] == '3_Alto').sum():,}")
     k4.metric("Con falla previa (3.9x riesgo)", f"{(df_mapa['bache_previo'] == 1).sum():,}")
     
-    fig_mapa = px.scatter_mapbox(
+    fig_mapa = px.scatter_map(
         df_mapa,
         lat="latitud",
         lon="longitud",
@@ -158,7 +158,7 @@ with tab2:
         },
         zoom=10.2,
         height=560,
-        mapbox_style="carto-positron"
+        map_style="carto-positron"
     )
     fig_mapa.update_layout(margin={"r":0,"t":0,"l":0,"b":0})
     st.plotly_chart(fig_mapa, use_container_width=True)
