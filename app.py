@@ -92,6 +92,7 @@ with tab1:
         st.subheader("Registro consolidado de eventos únicos (Base estadística)")
         st.dataframe(df_unicos, use_container_width=True, height=350)
 
+
 with tab2:
     st.header("Detección preventiva de grietas y semáforo de colapso")
     st.markdown("Identificación de tramos de 100 m donde una grieta tiene mayor probabilidad de derivar en bache ante la temporada de lluvias.")
